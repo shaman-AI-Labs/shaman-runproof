@@ -1,0 +1,47 @@
+name: ci
+
+# Least privilege: read-only token, no secrets used anywhere. `pull_request` (never `pull_request_target`) means code from
+# forks runs with a read-only token and without repository secrets.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        # isolated, throwaway database with synthetic data only (credentials below are not secrets)
+        image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+        env:
+          POSTGRES_USER: runproof
+          POSTGRES_PASSWORD: runproof-ci
+          POSTGRES_DB: runproof
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U runproof" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      SHAMAN_RUNPROOF_TEST_DSN: postgresql://runproof:runproof-ci@127.0.0.1:5432/runproof
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install ".[test]"
+      - name: Release boundary check (no secrets / private addresses in the tree or the git history)
+        run: python scripts/release_check.py --history
+      - name: Tests (unit + integration with Docker sandbox and PostgreSQL)
+        run: python -m pytest -v -rs

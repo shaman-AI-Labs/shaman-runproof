@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "shaman-runproof": {
+      "command": "/path/to/.venv/bin/shaman-runproof",
+      "args": ["mcp", "--config", "/path/to/runproof-demo/config.toml"],
+      "env": {
+        "SHAMAN_RUNPROOF_DSN": "postgresql://runproof:runproof@127.0.0.1:5433/runproof"
+      }
+    }
+  }
+}

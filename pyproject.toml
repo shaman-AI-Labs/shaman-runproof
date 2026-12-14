@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]   # >=77: PEP 639 license expression
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shaman-runproof"
+version = "0.1.0rc1"
+description = "Controlled task execution, independent verification, durable evidence and failure memory for AI agents (library + local MCP over stdio)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Shaman RunProof contributors" }]
+dependencies = [
+  "asyncpg>=0.29",
+  "httpx>=0.27",
+]
+
+[project.urls]
+Homepage = "https://github.com/shaman-ai-labs/shaman-runproof"
+Repository = "https://github.com/shaman-ai-labs/shaman-runproof"
+Issues = "https://github.com/shaman-ai-labs/shaman-runproof/issues"
+Security = "https://github.com/shaman-ai-labs/shaman-runproof/security/advisories/new"
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+test = ["pytest>=8", "pytest-asyncio>=0.23", "mcp>=1.2"]
+
+[project.scripts]
+shaman-runproof = "shaman_runproof.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+shaman_runproof = ["store/migrations/*.sql", "tasks/scripts/*.py", "tasks/*.toml", "runner/Dockerfile"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = [
+  "integration: needs PostgreSQL (SHAMAN_RUNPROOF_TEST_DSN) and Docker",
+  "model: needs a real local OpenAI-compatible model (SHAMAN_RUNPROOF_TEST_MODEL_URL)",
+]
